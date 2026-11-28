@@ -1,0 +1,155 @@
+import random
+from sympy import randprime
+
+# ==========================================
+# PART 1: USER INPUT
+# ==========================================
+
+bit = int(input("Enter bit size for p: "))
+
+if bits < 8:
+    raise ValueError("Bit size must be at least 8.")
+
+# ==========================================
+# PART 2: PARAMETER GENERATION
+# ==========================================
+
+# Generate prime p according to bit size
+p = int(randprime(2**(bit - 1), 2**bit))
+
+# Generate primitive root g
+g = random.randint(2, p - 2)
+
+
+# ==========================================
+# PART 3: THREE-PARTY DIFFIE-HELLMAN
+# ==========================================
+
+while True:
+
+    # Individual private values
+    a = random.randint(2, p - 2)
+    b = random.randint(2, p - 2)
+    c = random.randint(2, p - 2)
+
+    # Round 1: Public values
+    A = pow(g, a, p)
+    B = pow(g, b, p)
+    C = pow(g, c, p)
+
+    # Round 2: Intermediate values
+    A2 = pow(C, a, p)
+    B2 = pow(A, b, p)
+    C2 = pow(B, c, p)
+
+    # Round 3: Shared secret
+    x_alice = pow(C2, a, p)
+    x_bob = pow(A2, b, p)
+    x_charlie = pow(B2, c, p)
+
+    assert x_alice == x_bob == x_charlie
+
+    x = x_alice
+
+    # Ensure valid ElGamal private key
+    if x != p - 1:
+        break
+
+print("\n===== GENERATED PARAMETERS =====")
+print("Bit size:", bits)
+print("Prime p:", p)
+print("Generator g:", g)
+
+
+print("\n===== 3PDH SHARED SECRET =====")
+print("Alice:", x_alice)
+print("Bob:", x_bob)
+print("Charlie:", x_charlie)
+
+# ==========================================
+# PART 4: ELGAMAL KEY GENERATION
+# ==========================================
+
+# 3PDH shared secret becomes ElGamal private key
+y = pow(g, x, p)
+
+print("\n===== ELGAMAL KEY GENERATION =====")
+print("Private key x:", x)
+print("Public key (p, g, y):")
+print(p, "\n")
+print(g, "\n")
+print(y, "\n")
+
+# ==========================================
+# PART 5: TEXT INPUT
+# ==========================================
+
+message = input("\nEnter plaintext message: ")
+
+# Convert text into integer
+message_bytes = message.encode("utf-8")
+m = int.from_bytes(message_bytes, byteorder="big") + 1
+
+# Check plaintext range
+if m >= p:
+    raise ValueError(
+        "Message is too long for the selected prime size. "
+        "Please increase the bit size of p."
+    )
+
+# ==========================================
+# PART 6: ELGAMAL ENCRYPTION
+# ==========================================
+
+# Generate random ephemeral key
+k = random.randint(1, p - 2)
+
+# Encryption
+C1 = pow(g, k, p)
+shared = pow(y, k, p)
+C2 = (m * shared) % p
+
+print("\n===== ELGAMAL ENCRYPTION =====")
+print("Original message:", message)
+print("Plaintext integer:", m)
+print("Ephemeral key k:", k)
+print("Ciphertext C1:", C1)
+print("Ciphertext C2:", C2)
+
+# ==========================================
+# PART 7: ELGAMAL DECRYPTION
+# ==========================================
+
+# Calculate shared encryption value
+s = pow(C1, x, p)
+
+# Calculate modular inverse
+s_inverse = pow(s, -1, p)
+
+# Recover plaintext integer
+decrypted_int = (C2 * s_inverse) % p
+
+# Remove the offset
+original_int = decrypted_int - 1
+
+# Convert integer back to original UTF-8 bytes
+decrypted_bytes = original_int.to_bytes(
+    len(message_bytes),
+    byteorder="big"
+)
+
+decrypted_message = decrypted_bytes.decode("utf-8")
+
+print("\n===== ELGAMAL DECRYPTION =====")
+print("Shared encryption value:", s)
+print("Modular inverse:", s_inverse)
+print("Decrypted integer:", decrypted_int)
+print("Decrypted message:", decrypted_message)
+
+# ==========================================
+# PART 8: VERIFICATION
+# ==========================================
+
+assert decrypted_message == message
+
+print("\nSUCCESS: Message decrypted correctly!")
