@@ -46,7 +46,7 @@ section{padding:56px 0;border-top:1px solid var(--line)}
 section>.wrap>h2{font-size:34px;margin-bottom:24px}
 .about{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:start}
 .avatar{width:200px;height:200px;border-radius:50%;object-fit:cover;background:var(--line)}
-.about p{margin:0 0 14px;max-width:62ch}
+.about p{margin:0 0 14px;max-width:100ch;text-align:justify;hyphens:auto}
 .tabs{display:flex;gap:8px;margin-bottom:20px}
 .tabs button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 16px}
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
@@ -65,9 +65,8 @@ section>.wrap>h2{font-size:34px;margin-bottom:24px}
 button.card:hover{border-color:var(--accent)}
 .sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:32px}
 .sk h3{font-size:20px;margin-bottom:12px}
-.meter{margin-bottom:12px;font-size:15px}
-.meter div.t{height:6px;background:var(--line);border-radius:3px;margin-top:4px}
-.meter div.f{height:100%;background:var(--accent);border-radius:3px}
+.meter{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.meter .lvl{color:var(--accent);font-weight:600;font-size:14px}
 .sk ul{margin:0;padding-left:20px;color:var(--muted)}
 .contact p{max-width:56ch;color:var(--muted)}
 .links{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
@@ -148,25 +147,26 @@ const ME = {
   ],
   
   education: [
-    { when: "2023 – Present", title: "Your degree or programme", place: "Your university or school", note: "Optional: CGPA, focus area, achievements." },
-    { when: "2021 – 2023", title: "diploma", place: "Your college", note: "" }
+    { when: "2023 – Present", title: "Science (Hons) Mathematics", place: "UiTM SEREMBAN 3", note: "CGPA : 3.8" },
+    { when: "2021 – 2023", title: "Mathematical Sciences", place: "UiTM SEGAMAT", note: "CGPA : 3.84" }
   ],
+  
   experience: [
-    { when: "2025", title: "Role or internship", place: "Organisation", note: "One line on what you did and what you learned." }
+    { when: "", title: "currently seeking experience through internship", place: "", note: "" }
   ],
+  
   projects: [
-  { title: "cryptography",   image: "3-Party Diffie-Hellman ELgamal Flow.png", summary: "A Cryptosystem for Group Chat Communication", details: "Applying pyhton and number theory knowledge to built a simple cryptosystem", tags: ["Python"], link: "https://muhamadsyakirmain-arch.github.io/cryptography/" },
+  { title: "cryptography",   image: "project1.png", summary: "A Cryptosystem for Group Chat Communication", details: "Applying pyhton and number theory knowledge to built a simple cryptosystem", tags: ["Python"], link: "https://muhamadsyakirmain-arch.github.io/cryptography/" },
   { title: "Project two",   image: "project2.jpg", summary: "...", details: "...", tags: ["Excel"],  link: "" },
   { title: "Project three", image: "project3.jpg", summary: "...", details: "...", tags: ["R"],      link: "" }
 ],
-  core: [ ["Skill one", 80], ["Skill two", 70], ["Skill three", 60] ],   // [name, level 0–100]
+  core: [ ["Python", "working knowledge"], ["Excel", "working knowledge"], ["Power BI", "foundational"] ],
   learning: ["Something you are learning", "Another topic"],
   languages: ["English", "Bahasa Melayu"],
-  contactText: "Open to internships, projects and collaborations. The fastest way to reach me is email.",
+  contactText: "Open to internships. The fastest way to reach me is email.",
   links: [
-    { label: "Email me", href: "mailto:you@example.com" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/your-id" },
-    { label: "GitHub", href: "https://github.com/your-id" }
+    { label: "Email me", href: "muhamadsyakir.main@gmail.com" },
+    { label: "LinkedIn", href: "www.linkedin.com/in/muhamad-syakir-042433362" },
   ]
 };
 /* ================== END OF EDIT BLOCK ================== */
@@ -185,8 +185,10 @@ ME.links.forEach(l => { const a = el("a", "btn s", l.label); a.href = l.href; if
 ME.learning.forEach(x => $("#learning").appendChild(el("li", "", x)));
 ME.languages.forEach(x => $("#langs").appendChild(el("li", "", x)));
 ME.core.forEach(([n, v]) => {
-  const m = el("div", "meter"); m.appendChild(el("span", "", n));
-  const t = el("div", "t"), f = el("div", "f"); f.style.width = v + "%"; t.appendChild(f); m.appendChild(t); $("#core").appendChild(m);
+  const m = el("div", "meter");
+  m.appendChild(el("span", "name", n));
+  m.appendChild(el("span", "lvl", v));
+  $("#core").appendChild(m);
 });
 $("#foot").textContent = "© " + new Date().getFullYear() + " " + ME.name;
 
