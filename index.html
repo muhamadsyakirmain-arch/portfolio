@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Name Portfolio</title>
-<meta name="description" content="Portfolio of Your Name.">
+<meta name="description" content="Portfolio of Muhamad Syakir.">
 <style>
 :root{--bg:#f6f7f4;--surface:#ffffff;--text:#1b2421;--muted:#5d6b66;--line:#d9dfdb;--accent:#0f7b6c;--accent2:#c2410c;color-scheme:light}
 :root[data-theme="dark"]{--bg:#0f1715;--surface:#16211e;--text:#e8efec;--muted:#93a39d;--line:#27363256;--accent:#3dd6bd;--accent2:#fb923c;color-scheme:dark}
@@ -72,8 +72,16 @@ button.card:hover{border-color:var(--accent)}
 .links{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
 footer{padding:28px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);max-width:560px;width:calc(100% - 32px);padding:26px}
-dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h3{font-size:26px;margin-bottom:10px}
+/* Large popup for projects with a page */
+dialog.big{width:95vw;max-width:1100px;height:90vh;max-height:90vh;padding:14px}
+dialog.big[open]{display:flex;flex-direction:column;gap:10px}
+dialog.big h3{margin:0;font-size:22px}
+dialog.big #dD,dialog.big #dTags,dialog.big #dL{display:none}
+dialog.big #dClose{align-self:flex-end;order:-1}
+#dFrame{flex:1;width:100%;border:1px solid var(--line);border-radius:8px}
+#dFrame[hidden]{display:none}
 @media(max-width:760px){.hero,.about{grid-template-columns:1fr}.avatar{width:140px;height:140px}nav a.l{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -125,7 +133,7 @@ dialog h3{font-size:26px;margin-bottom:10px}
 </main>
 <footer><div class="wrap" id="foot"></div></footer>
 
-<dialog id="dlg"><h3 id="dT"></h3><p id="dD"></p><div class="tags" id="dTags"></div><p id="dL"></p><button class="ghost" id="dClose">Close ✕</button></dialog>
+<dialog id="dlg"><h3 id="dT"></h3><p id="dD"></p><div class="tags" id="dTags"></div><p id="dL"></p><iframe id="dFrame" title="Project" allow="clipboard-write" hidden></iframe><button class="ghost" id="dClose">Close ✕</button></dialog>
 
 <script>
 /* =====================================================
@@ -207,8 +215,9 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
 });
 showTab("education");
 
-/* Projects + modal */
-const dlg = $("#dlg");
+/* Projects + popup */
+const dlg = $("#dlg"), frame = $("#dFrame");
+const MY_SITE = "muhamadsyakirmain-arch.github.io";
 ME.projects.forEach(p => {
   const c = el("button", "card"); c.appendChild(el("h3", "", p.title)); c.appendChild(el("p", "", p.summary));
   const tg = el("div", "tags"); p.tags.forEach(t => tg.appendChild(el("span", "tag", t))); c.appendChild(tg);
@@ -216,13 +225,25 @@ ME.projects.forEach(p => {
     $("#dT").textContent = p.title; $("#dD").textContent = p.details;
     const dt = $("#dTags"); dt.innerHTML = ""; p.tags.forEach(t => dt.appendChild(el("span", "tag", t)));
     const dl = $("#dL"); dl.innerHTML = "";
-    if (p.link) { const a = el("a", "", "Open project"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; dl.appendChild(a); }
+    // Your own project pages open inside the popup
+    const inside = p.link && new URL(p.link, location.href).hostname === MY_SITE;
+    dlg.classList.toggle("big", inside);
+    frame.hidden = !inside;
+    if (inside) frame.src = p.link;
+    else if (p.link) { const a = el("a", "", "Open project"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; dl.appendChild(a); }
     dlg.showModal();
+    document.body.style.overflow = "hidden";
   };
   $("#projGrid").appendChild(c);
 });
+/* Hide the project's own menu inside the popup */
+frame.addEventListener("load", () => {
+  const nav = frame.contentDocument && frame.contentDocument.querySelector("nav");
+  if (nav) nav.style.display = "none";
+});
 $("#dClose").onclick = () => dlg.close();
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener("close", () => { frame.removeAttribute("src"); document.body.style.overflow = ""; });
 
 /* Theme */
 const root = document.documentElement;
